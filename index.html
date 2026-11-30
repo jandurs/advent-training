@@ -141,7 +141,7 @@
     .card {
       background: transparent;
       perspective: 1000px;
-      height: 260px;          /* mehr Platz -> kein Überlappen */
+      height: 370px;          /* mehr Platz -> kein Überlappen */
       box-sizing: border-box;
       opacity: 0;
       animation: fadeUp 0.6s ease forwards;
@@ -149,7 +149,7 @@
 
     @media (max-width: 600px) {
       .card {
-        height: 300px;        /* auf Handy noch etwas höher */
+        height: 360px;        /* auf Handy noch etwas höher */
       }
     }
 
@@ -213,6 +213,16 @@
       display: flex;
       align-items: center;
       gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .watch {
+      font-size: 0.78rem;
+      color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.55rem;
       flex-shrink: 0;
     }
 
@@ -330,8 +340,8 @@
   <div id="intro">
     <h1>🎄 Welcome to your Fitmas Advent 🎄</h1>
     <p>
-      Every day in December a new workout unlocks – like a sporty advent calendar.<br>
-      Some days are hard, some are just mobility or recovery. Always listen to your body.
+      Round two! Every day in December a new workout unlocks – straight from your Achensee Xtreme plan.<br>
+      Strength workouts are waiting on your watch. Some days are hard, some are easy. Always listen to your body.
     </p>
     <button id="intro-btn">Start</button>
   </div>
@@ -339,7 +349,7 @@
   <!-- MAIN PAGE -->
   <div class="page">
     <h1>Katrin Fitmas – Advent Training</h1>
-    <p class="subtitle">One new workout per day in December.</p>
+    <p class="subtitle">Road to Achensee Xtreme · one new workout per day in December.</p>
 
     <div id="grid" class="grid"></div>
 
@@ -379,31 +389,36 @@
 })();
 
 /* ---------- WORKOUT DATA ---------- */
+/* Exercise lists (from the training plan's exercise catalogue) */
+const EX_A = "Bulgarian split squat 4 × 6–8 / side\nSingle-leg RDL 3 × 8 / side\nStep-ups on high box 3 × 10 / side\nEccentric squat (4 s down) 3 × 8\nCalf raises 3 × 15\nSide plank 3 × 30–45 s / side";
+const EX_CIRCUIT = "6 stations, 40 s work / 20 s rest, 2 min between rounds:\n1 Goblet squat or step-ups\n2 Row\n3 Push-ups or shoulder press\n4 Kettlebell swing or hip thrust\n5 Plank or Pallof press\n6 Rower, SkiErg or assault bike\nNo gym? Do Strength B at home (40 min) – don't make it up later.";
+const EX_FUNC = "Band woodchop, Pallof press, bird dog\nRDL with reach, lateral lunges\nFarmer's or suitcase carry, bear crawl\n90/90 hip, hip flexor stretch, rotation – 45 s each";
+
 const workouts = [
-  { day:1, intensity:"Workout", icon:"🏋🏼‍♀️", text:"Mobility/Core: 45 min mobility & core." },
-  { day:2, intensity:"Skitour Easy", icon:"⛷️", text:"Skitour: 600–800 hm in Z2 at steady cadence." },
-  { day:3, intensity:"Recovery", icon:"💤", text:"Run: 30 min very easy recovery in Z1." },
-  { day:4, intensity:"Threshold Uphill", icon:"🔥", text:"Run: 15 min warmup in Z1, 4 × 6 min uphill in Z4, easy cooldown." },
-  { day:5, intensity:"Trail Endurance", icon:"🌲", text:"Run: 60 min trail run in Z2." },
-  { day:6, intensity:"Skitour Technique", icon:"⛷️", text:"Skitour: 700–900 hm in Z2, focus on smooth technique." },
-  { day:7, intensity:"Long Endurance", icon:"🏃‍♀️", text:"Run: 90 min endurance run in Z2." },
-  { day:8, intensity:"VO2max", icon:"🚀", text:"Run: 6 × 3 min in Z5 with easy recovery between intervals." },
-  { day:9, intensity:"Workout", icon:"🏋🏼‍♀️", text:"Mobility/Core: 45 min focused strength & stability work." },
-  { day:10,intensity:"Skitour Sweet Spot", icon:"⛷️", text:"Skitour: ~1000 hm with 2 × 15 min uphill in Z3, rest in Z2." },
-  { day:11,intensity:"Threshold", icon:"🔥", text:"Run: 25 min continuous threshold in Z4 after easy warmup." },
-  { day:12,intensity:"Trail Endurance", icon:"🌲", text:"Run: 50 min easy trail run in Z2." },
-  { day:13,intensity:"Skitour Steady", icon:"⛷️", text:"Skitour: 900–1100 hm in Z2–Z3, steady pacing." },
-  { day:14,intensity:"Workout", icon:"🏋🏼‍♀️", text:"Mobility/Core: 45 min mobility & core workout." },
-  { day:15,intensity:"Easy Run", icon:"🏃‍♀️", text:"Run: 45 min relaxed endurance in Z2." },
-  { day:16,intensity:"Skitour Technique", icon:"⛷️", text:"Skitour: 700–900 hm, focus on transitions and efficiency." },
-  { day:17,intensity:"Recovery", icon:"💤", text:"Run: 25 min very easy run or brisk walk in Z1." },
-  { day:18,intensity:"Threshold", icon:"🔥", text:"Run: 3 × 8 min in Z4 with 3 min easy between." },
-  { day:19,intensity:"Easy Run", icon:"🏃‍♀️", text:"Run: 45 min easy endurance in Z2." },
-  { day:20,intensity:"Skitour Uphill", icon:"⛷️", text:"Skitour: ~1000 hm with one 20 min section in Z3, otherwise Z2." },
-  { day:21,intensity:"Workout", icon:"🏋🏼‍♀️", text:"Mobility/Core: 45 min mobility & core workout." },
-  { day:22,intensity:"VO2max Uphill", icon:"🚀", text:"Run: 8 × 2 min uphill in Z5 with 2 min easy jog between." },
-  { day:23,intensity:"Recovery", icon:"💤", text:"Run: 30 min very easy Z1 or relaxed walk." },
-  { day:24,intensity:"Final Skitour", icon:"⛷️", text:"Skitour: 1200–1500 hm in Z2. Enjoy the views and celebrate your Fitmas journey!" }
+  { day:1,  intensity:"Rouvy Z2",       icon:"🚴‍♀️", text:"Indoor ride: 70 min steady in Zone 2 on Rouvy.\nYou should be able to talk in full sentences." },
+  { day:2,  intensity:"Circuit",        icon:"🏋🏼‍♀️", watch:"Fitmas Circuit 3 rounds", text:"Full-body circuit: 3 rounds at RPE 6–7 (60 min).\n\n" + EX_CIRCUIT },
+  { day:3,  intensity:"Easy Run",       icon:"🏃‍♀️", text:"Run: 40 min easy. Pace doesn't matter." },
+  { day:4,  intensity:"Functional",     icon:"🤸‍♀️", watch:"Fitmas Functional", text:"Functional: 5 min warm-up + 2–3 rounds (35 min), clean technique.\n\n" + EX_FUNC },
+  { day:5,  intensity:"Skitour",        icon:"⛷️", text:"Skitour or hike: 2 h, ~500 hm, relaxed.\nThe most important session of the week." },
+  { day:6,  intensity:"Rouvy Z2",       icon:"🎅", text:"Happy St. Nicholas! 🎅\nIndoor ride: 40 min easy in Zone 2 – or take the day off." },
+  { day:7,  intensity:"Strength A",     icon:"💪", watch:"Fitmas Strength A", text:"Strength A: 4 sets of 6–8 reps on the main lifts. Time to add a little weight (45 min).\n\n" + EX_A },
+  { day:8,  intensity:"Rouvy Tempo",    icon:"🔥", text:"Indoor ride: 70 min in Zone 2 with 4 × 4 min tempo (~90 % FTP)." },
+  { day:9,  intensity:"Circuit",        icon:"🏋🏼‍♀️", watch:"Fitmas Circuit 3 rounds", text:"Full-body circuit: 3 rounds at RPE 7 (60 min). Never to failure.\n\n" + EX_CIRCUIT },
+  { day:10, intensity:"Easy Run",       icon:"🏃‍♀️", text:"Run: 45 min easy." },
+  { day:11, intensity:"Functional",     icon:"🤸‍♀️", watch:"Fitmas Functional", text:"Functional: 5 min warm-up + 3 rounds (35 min).\n\n" + EX_FUNC },
+  { day:12, intensity:"Skitour",        icon:"⛷️", text:"Skitour: 2.5 h, ~800 hm.\nPractise your skin transitions twice – race skills for Achensee!" },
+  { day:13, intensity:"Rouvy Z2",       icon:"🚴‍♀️", text:"Indoor ride: 45 min easy in Zone 2 – or take the day off." },
+  { day:14, intensity:"Strength A",     icon:"💪", watch:"Fitmas Strength A", text:"Strength A: 4 sets of 6–8 reps, focus on slow eccentric squats (45 min).\n\n" + EX_A },
+  { day:15, intensity:"Rouvy Threshold",icon:"🔥", text:"Indoor ride: 75 min. Warm up, then 4 × 8 min at threshold (~95 % FTP) with 3 min easy between, cool down." },
+  { day:16, intensity:"Circuit",        icon:"🏋🏼‍♀️", watch:"Fitmas Circuit 3 rounds", text:"Full-body circuit: 3 rounds at RPE 7 (60 min).\n\n" + EX_CIRCUIT },
+  { day:17, intensity:"Hill Run",       icon:"⛰️", watch:"Fitmas Hill Run 6x1", text:"Run: 45 min with 6 × 1 min fast uphill, the rest easy.\n15 min warm-up · 6 × (1 min uphill / 2 min easy jog down) · 12 min cool-down." },
+  { day:18, intensity:"Functional",     icon:"🤸‍♀️", watch:"Fitmas Functional", text:"Functional: 5 min warm-up + 3 rounds (35 min).\n\n" + EX_FUNC },
+  { day:19, intensity:"Skitour 1000",   icon:"⛷️", text:"Skitour: 2.5 h, ~1000 hm.\nThe key session of the week – if anything has to go, it's not this one." },
+  { day:20, intensity:"Rouvy Z2",       icon:"🚴‍♀️", text:"Indoor ride: 50 min easy in Zone 2 – or take the day off." },
+  { day:21, intensity:"Strength light", icon:"🌿", watch:"Fitmas Strength A light", text:"Deload week starts – this is where the progress happens.\nStrength A light: 2 sets of 8 reps at ~60 % of your usual weight (35 min).\n\n" + EX_A.replace(/[34] × /g, "2 × ").replace("6–8", "8").replace("30–45 s", "30 s") },
+  { day:22, intensity:"Rouvy Easy",     icon:"🚴‍♀️", text:"Indoor ride: 45 min easy in Zone 2." },
+  { day:23, intensity:"Circuit easy",   icon:"🌿", watch:"Fitmas Circuit easy 2 rounds", text:"Easy circuit: 2 rounds at RPE 5 (45 min).\n\n" + EX_CIRCUIT },
+  { day:24, intensity:"Christmas Run",  icon:"🎄", text:"Run: 30 min easy – enjoy it!\n24 days done. Merry Fitmas! 🎄\nAchensee Xtreme, here we come." }
 ];
 
 /* ---------- ADMIN & INTRO ---------- */
@@ -414,13 +429,13 @@ const page = document.querySelector(".page");
 document.getElementById("intro-btn").onclick = () => {
   intro.style.display = "none";
   page.style.display = "block";
-  if (!isAdmin) localStorage.setItem("advent_intro_shown", "yes");
+  if (!isAdmin) localStorage.setItem("advent_intro_shown_2026", "yes");
 };
 
 if (isAdmin) {
   intro.style.display = "none";
   page.style.display = "block";
-} else if (localStorage.getItem("advent_intro_shown") === "yes") {
+} else if (localStorage.getItem("advent_intro_shown_2026") === "yes") {
   intro.style.display = "none";
   page.style.display = "block";
 }
@@ -442,7 +457,8 @@ const toastMessages = [
   "You've got this! 💪",
   "Consistency wins. ⭐",
   "Strong & steady! 🏔️",
-  "Sellaronda is getting closer. ⛷️",
+  "Achensee Xtreme is getting closer. ⛷️",
+  "Every metre up counts. 🏔️",
   "Make it count today. 🔥",
   "Winning the day! 📆",
   "Future you is cheering. 🙌",
@@ -549,6 +565,12 @@ function renderWorkouts() {
       };
 
       back.appendChild(headerBack);
+      if (w.watch) {
+        const watch = document.createElement("div");
+        watch.className = "watch";
+        watch.textContent = "⌚ On your watch: " + w.watch;
+        back.appendChild(watch);
+      }
       back.appendChild(textBack);
       back.appendChild(copyBtn);
 
