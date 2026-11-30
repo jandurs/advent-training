@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Katrin Fitmas – Advent Training Calendar</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Katrin Fitmas – Advent Training</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fitmas" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
   <style>
     :root {
@@ -20,16 +28,14 @@
         radial-gradient(circle at top, rgba(56, 189, 248, 0.3), transparent 55%),
         radial-gradient(circle at bottom, rgba(129, 140, 248, 0.22), transparent 55%),
         linear-gradient(180deg, #020617 0%, #02041b 50%, #020617 100%);
+      background-attachment: fixed;
       overflow-x: hidden;
     }
 
-    /* Snowflakes container */
+    /* ---------- Snow ---------- */
     .snowflakes {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
@@ -45,21 +51,52 @@
       will-change: transform;
     }
 
-    @keyframes fall {
-      0% {
-        transform: translateY(0) translateX(0) rotate(0deg);
-        opacity: 0;
-      }
-      10% {
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(110vh) translateX(30px) rotate(360deg);
-        opacity: 0;
-      }
+    .snowflake.gold {
+      color: #fde68a;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
     }
 
-    /* Intro Overlay */
+    .snowflake.flurry {
+      animation-name: flurry;
+      animation-iteration-count: 1;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(110vh) translateX(30px) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes flurry {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translate(var(--dx), 115vh) rotate(540deg); opacity: 0; }
+    }
+
+    /* Snow drift that grows with every completed day */
+    .snowdrift {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: height 1.2s ease;
+    }
+
+    .snowdrift svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { display: none; }
+    }
+
+    /* ---------- Intro ---------- */
     #intro {
       position: fixed;
       inset: 0;
@@ -73,10 +110,7 @@
       z-index: 200;
     }
 
-    #intro h1 {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-    }
+    #intro h1 { font-size: 2rem; margin-bottom: 1rem; }
 
     #intro p {
       font-size: 1rem;
@@ -98,15 +132,13 @@
       transition: 0.2s ease;
     }
 
-    #intro button:hover {
-      background: #6366f1;
-      transform: translateY(-1px);
-    }
+    #intro button:hover { background: #6366f1; transform: translateY(-1px); }
 
     .page {
       max-width: 960px;
       margin: 0 auto;
-      padding: 2rem 1rem 3rem;
+      padding: 2rem 1rem 7rem;
+      padding-top: max(2rem, env(safe-area-inset-top));
       display: none;
       position: relative;
       z-index: 1;
@@ -120,37 +152,117 @@
 
     .subtitle {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
       color: #c7c9ff;
     }
 
-    /* Grid */
+    /* ---------- Countdown ---------- */
+    .countdown {
+      text-align: center;
+      margin: 0 auto 1.25rem;
+      font-size: 0.95rem;
+      color: #e0e7ff;
+    }
+
+    .countdown strong {
+      font-size: 1.6rem;
+      color: #fff;
+      margin-right: 0.3rem;
+    }
+
+    /* ---------- Summit progress ---------- */
+    .summit {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 1rem;
+      padding: 0.8rem 1rem 0.9rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.7);
+    }
+
+    .summit svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    #skier {
+      transition: transform 1.4s cubic-bezier(.4,.1,.2,1);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+    }
+
+    /* ---------- Week header ---------- */
+    .week { margin-bottom: 2rem; }
+
+    .week-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.4rem 0.8rem;
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .week-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .week-goal {
+      font-size: 0.85rem;
+      color: #a5b4fc;
+    }
+
+    .week-note {
+      flex-basis: 100%;
+      font-size: 0.82rem;
+      color: #86efac;
+    }
+
+    /* ---------- Grid & cards ---------- */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1rem;
     }
 
-    /* Fade-in animation */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Card */
     .card {
       background: transparent;
       perspective: 1000px;
-      height: 370px;          /* mehr Platz -> kein Überlappen */
+      height: 370px;
       box-sizing: border-box;
       opacity: 0;
       animation: fadeUp 0.6s ease forwards;
     }
 
     @media (max-width: 600px) {
-      .card {
-        height: 360px;        /* auf Handy noch etwas höher */
-      }
+      .card { height: 380px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
     }
 
     .card-inner {
@@ -161,9 +273,7 @@
       transition: transform 0.6s;
     }
 
-    .card.flipped .card-inner {
-      transform: rotateX(180deg);
-    }
+    .card.flipped .card-inner { transform: rotateX(180deg); }
 
     .card-face {
       position: absolute;
@@ -177,17 +287,13 @@
       flex-direction: column;
       gap: 0.55rem;
       backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       box-sizing: border-box;
       overflow: hidden;
     }
 
-    .card-front {
-      transform: rotateX(0deg);
-    }
-
-    .card-back {
-      transform: rotateX(180deg);
-    }
+    .card-front { transform: rotateX(0deg); }
+    .card-back  { transform: rotateX(180deg); }
 
     .card-header {
       display: flex;
@@ -197,10 +303,7 @@
       flex-shrink: 0;
     }
 
-    .day-label {
-      font-weight: 600;
-      font-size: 1rem;
-    }
+    .day-label { font-weight: 600; font-size: 1rem; }
 
     .intensity {
       font-size: 0.75rem;
@@ -216,6 +319,8 @@
       flex-shrink: 0;
     }
 
+    .icon { font-size: 1.1rem; }
+
     .watch {
       font-size: 0.78rem;
       color: #a5f3fc;
@@ -224,10 +329,6 @@
       border-radius: 0.5rem;
       padding: 0.3rem 0.55rem;
       flex-shrink: 0;
-    }
-
-    .icon {
-      font-size: 1.1rem;
     }
 
     .text {
@@ -239,8 +340,14 @@
       overflow-y: auto;
     }
 
-    .btn,
-    .btn-secondary {
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .btn, .btn-secondary, .btn-done {
       padding: 0.4rem 0.75rem;
       border-radius: 999px;
       border: none;
@@ -264,15 +371,35 @@
       box-shadow: 0 6px 18px rgba(22, 163, 74, 0.4);
     }
 
-    .btn:hover {
-      background: #6366f1;
-      transform: translateY(-1px);
+    .btn-done {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(226, 232, 240, 0.45);
     }
 
-    .btn-secondary:hover {
-      background: #22c55e;
-      transform: translateY(-1px);
+    .btn-done.is-done {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #f8fafc;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
     }
+
+    .btn:hover { background: #6366f1; transform: translateY(-1px); }
+    .btn-secondary:hover { background: #22c55e; transform: translateY(-1px); }
+    .btn-done:hover { transform: translateY(-1px); }
+
+    .done-badge {
+      display: none;
+      font-size: 0.75rem;
+      color: #0f172a;
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 0.1rem 0.5rem;
+      font-weight: 600;
+    }
+
+    .card.done .done-badge { display: inline-block; }
+    .card.done .card-face { border-color: rgba(248, 250, 252, 0.7); }
 
     .toast {
       position: fixed;
@@ -291,23 +418,18 @@
       z-index: 50;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, -4px);
-    }
+    .toast.show { opacity: 1; transform: translate(-50%, -4px); }
 
-    /* Today + past effect */
     .today-card .card-face {
       box-shadow: 0 0 28px rgba(96, 165, 250, 0.9);
       border-color: rgba(129, 140, 248, 0.95);
     }
 
-    .past-card .card-face {
+    .past-card:not(.done) .card-face {
       opacity: 0.7;
       filter: grayscale(18%);
     }
 
-    /* Admin info footer */
     .admin-footer {
       text-align: center;
       margin-top: 3rem;
@@ -315,9 +437,8 @@
       color: #9ca3af;
     }
 
-    /* Confetti */
     .confetti-piece {
-      position: absolute;
+      position: fixed;
       width: 6px;
       height: 10px;
       border-radius: 2px;
@@ -333,15 +454,21 @@
 </head>
 <body>
 
-  <!-- Dynamic Snowflakes -->
   <div class="snowflakes" aria-hidden="true"></div>
+  <div class="snowdrift" aria-hidden="true">
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+      <path d="M0,40 C80,10 160,55 260,30 C360,5 430,50 540,28 C650,6 720,48 820,26 C900,10 960,30 1000,22 L1000,100 L0,100 Z" fill="#f8fafc" opacity="0.92"/>
+      <path d="M0,55 C120,35 210,70 330,50 C450,30 560,68 690,48 C800,32 900,60 1000,45 L1000,100 L0,100 Z" fill="#e0f2fe" opacity="0.9"/>
+    </svg>
+  </div>
 
   <!-- INTRO -->
   <div id="intro">
     <h1>🎄 Welcome to your Fitmas Advent 🎄</h1>
     <p>
       Round two! Every day in December a new workout unlocks – straight from your Achensee Xtreme plan.<br>
-      Strength workouts are waiting on your watch. Some days are hard, some are easy. Always listen to your body.
+      Strength workouts are waiting on your watch. Tick off every session and watch yourself climb – and the snow pile up.<br>
+      Some days are hard, some are easy. Always listen to your body.
     </p>
     <button id="intro-btn">Start</button>
   </div>
@@ -351,7 +478,48 @@
     <h1>Katrin Fitmas – Advent Training</h1>
     <p class="subtitle">Road to Achensee Xtreme · one new workout per day in December.</p>
 
-    <div id="grid" class="grid"></div>
+    <div class="countdown" id="countdown"></div>
+
+    <section class="summit" aria-label="Progress">
+      <svg viewBox="0 0 600 170" role="img" aria-label="Mountain progress">
+        <defs>
+          <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#334155"/>
+            <stop offset="1" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="trailDone" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#38bdf8"/>
+            <stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <!-- background range -->
+        <path d="M0,170 L60,120 L110,140 L190,80 L250,110 L330,60 L380,90 L450,40 L520,75 L600,55 L600,170 Z" fill="#1e293b" opacity="0.55"/>
+        <!-- main mountain -->
+        <path d="M0,170 L40,150 L120,128 L190,118 L250,96 L320,84 L380,66 L440,52 L490,36 L528,22 L560,40 L600,60 L600,170 Z" fill="url(#mtn)"/>
+        <!-- snow cap -->
+        <path d="M490,36 L528,22 L560,40 L545,44 L530,36 L515,46 L500,40 Z" fill="#f8fafc" opacity="0.9"/>
+        <!-- trail (24 steps) -->
+        <path id="trail" d="M30,152 C80,140 110,134 150,127 C200,120 220,112 260,102 C300,92 320,86 360,74 C400,62 420,58 450,50 C480,42 500,32 528,22"
+              fill="none" stroke="rgba(226,232,240,0.35)" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+        <path id="trailDone" d="M30,152 C80,140 110,134 150,127 C200,120 220,112 260,102 C300,92 320,86 360,74 C400,62 420,58 450,50 C480,42 500,32 528,22"
+              fill="none" stroke="url(#trailDone)" stroke-width="4" stroke-linecap="round"/>
+        <!-- summit flag -->
+        <line x1="528" y1="22" x2="528" y2="2" stroke="#f8fafc" stroke-width="2"/>
+        <path d="M528,2 L548,7 L528,12 Z" fill="#ef4444"/>
+        <text x="548" y="26" fill="#e2e8f0" font-size="11" font-family="system-ui, sans-serif">Achensee</text>
+        <text x="20" y="166" fill="#94a3b8" font-size="10" font-family="system-ui, sans-serif">Dec 1</text>
+        <!-- skier -->
+        <g id="skier"><text x="-15" y="2" font-size="30">⛷️</text></g>
+      </svg>
+      <div class="stats">
+        <div><div class="stat-value" id="stat-done">0 / 24</div><div class="stat-label">done</div></div>
+        <div><div class="stat-value" id="stat-streak">0</div><div class="stat-label">day streak</div></div>
+        <div><div class="stat-value" id="stat-hours">0 h</div><div class="stat-label">trained</div></div>
+        <div><div class="stat-value" id="stat-hm">0</div><div class="stat-label">hm climbed</div></div>
+      </div>
+    </section>
+
+    <div id="weeks"></div>
 
     <div class="admin-footer">
       (Admin view: add <strong>?admin=true</strong> to the URL)
@@ -361,32 +529,18 @@
   <div id="toast" class="toast"></div>
 
 <script>
-/* ---------- SNOWFLAKES (mit mehr Effekten) ---------- */
-(function createSnowflakes() {
-  const container = document.querySelector(".snowflakes");
-  const symbols = ["❄","✦","✧","❅","✶"];
-  const COUNT = 70;  // ⬅⬅⬅ HIER: Anzahl der Flocken
+/* ---------- STORAGE (safe) ---------- */
+const store = {
+  get(k, fallback) {
+    try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); }
+    catch (e) { return fallback; }
+  },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
 
-  for (let i = 0; i < COUNT; i++) {
-    const flake = document.createElement("div");
-    flake.className = "snowflake";
-    flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-
-    const delay = Math.random() * 10;
-    const duration = 10 + Math.random() * 12;
-    const left = Math.random() * 100;
-    const size = 0.6 + Math.random() * 1.1;         // unterschiedliche Größen
-    const opacity = 0.3 + Math.random() * 0.6;      // unterschiedliche Helligkeit
-
-    flake.style.left = left + "vw";
-    flake.style.animationDelay = delay + "s";
-    flake.style.animationDuration = duration + "s";
-    flake.style.fontSize = size + "rem";
-    flake.style.opacity = opacity;
-
-    container.appendChild(flake);
-  }
-})();
+const isAdmin = new URLSearchParams(window.location.search).get("admin") === "true";
+const DONE_KEY = isAdmin ? "fitmas2026_done_admin" : "fitmas2026_done";
+let doneDays = new Set(store.get(DONE_KEY, []));
 
 /* ---------- WORKOUT DATA ---------- */
 /* Exercise lists (from the training plan's exercise catalogue) */
@@ -395,51 +549,48 @@ const EX_CIRCUIT = "6 stations, 40 s work / 20 s rest, 2 min between rounds:\n1 
 const EX_FUNC = "Band woodchop, Pallof press, bird dog\nRDL with reach, lateral lunges\nFarmer's or suitcase carry, bear crawl\n90/90 hip, hip flexor stretch, rotation – 45 s each";
 
 const workouts = [
-  { day:1,  intensity:"Rouvy Z2",       icon:"🚴‍♀️", text:"Indoor ride: 70 min steady in Zone 2 on Rouvy.\nYou should be able to talk in full sentences." },
+  { day:1,  intensity:"Rouvy Z2",       icon:"🚴‍♀️", rouvy:"Fitmas_Z2_70min", text:"Indoor ride: 70 min steady in Zone 2 on Rouvy.\nYou should be able to talk in full sentences." },
   { day:2,  intensity:"Circuit",        icon:"🏋🏼‍♀️", watch:"Fitmas Circuit 3 rounds", text:"Full-body circuit: 3 rounds at RPE 6–7 (60 min).\n\n" + EX_CIRCUIT },
   { day:3,  intensity:"Easy Run",       icon:"🏃‍♀️", text:"Run: 40 min easy. Pace doesn't matter." },
   { day:4,  intensity:"Functional",     icon:"🤸‍♀️", watch:"Fitmas Functional", text:"Functional: 5 min warm-up + 2–3 rounds (35 min), clean technique.\n\n" + EX_FUNC },
   { day:5,  intensity:"Skitour",        icon:"⛷️", text:"Skitour or hike: 2 h, ~500 hm, relaxed.\nThe most important session of the week." },
-  { day:6,  intensity:"Rouvy Z2",       icon:"🎅", text:"Happy St. Nicholas! 🎅\nIndoor ride: 40 min easy in Zone 2 – or take the day off." },
+  { day:6,  intensity:"Rouvy Z2",       icon:"🎅", rouvy:"Fitmas_Z2_40min", text:"Happy St. Nicholas! 🎅\nIndoor ride: 40 min easy in Zone 2 – or take the day off." },
   { day:7,  intensity:"Strength A",     icon:"💪", watch:"Fitmas Strength A", text:"Strength A: 4 sets of 6–8 reps on the main lifts. Time to add a little weight (45 min).\n\n" + EX_A },
-  { day:8,  intensity:"Rouvy Tempo",    icon:"🔥", text:"Indoor ride: 70 min in Zone 2 with 4 × 4 min tempo (~90 % FTP)." },
+  { day:8,  intensity:"Rouvy Tempo",    icon:"🔥", rouvy:"Fitmas_Tempo_4x4", text:"Indoor ride: 70 min in Zone 2 with 4 × 4 min tempo (~90 % FTP)." },
   { day:9,  intensity:"Circuit",        icon:"🏋🏼‍♀️", watch:"Fitmas Circuit 3 rounds", text:"Full-body circuit: 3 rounds at RPE 7 (60 min). Never to failure.\n\n" + EX_CIRCUIT },
   { day:10, intensity:"Easy Run",       icon:"🏃‍♀️", text:"Run: 45 min easy." },
   { day:11, intensity:"Functional",     icon:"🤸‍♀️", watch:"Fitmas Functional", text:"Functional: 5 min warm-up + 3 rounds (35 min).\n\n" + EX_FUNC },
   { day:12, intensity:"Skitour",        icon:"⛷️", text:"Skitour: 2.5 h, ~800 hm.\nPractise your skin transitions twice – race skills for Achensee!" },
-  { day:13, intensity:"Rouvy Z2",       icon:"🚴‍♀️", text:"Indoor ride: 45 min easy in Zone 2 – or take the day off." },
+  { day:13, intensity:"Rouvy Z2",       icon:"🚴‍♀️", rouvy:"Fitmas_Z2_45min", text:"Indoor ride: 45 min easy in Zone 2 – or take the day off." },
   { day:14, intensity:"Strength A",     icon:"💪", watch:"Fitmas Strength A", text:"Strength A: 4 sets of 6–8 reps, focus on slow eccentric squats (45 min).\n\n" + EX_A },
-  { day:15, intensity:"Rouvy Threshold",icon:"🔥", text:"Indoor ride: 75 min. Warm up, then 4 × 8 min at threshold (~95 % FTP) with 3 min easy between, cool down." },
+  { day:15, intensity:"Rouvy Threshold",icon:"🔥", rouvy:"Fitmas_Threshold_4x8", text:"Indoor ride: 75 min. Warm up, then 4 × 8 min at threshold (~95 % FTP) with 3 min easy between, cool down." },
   { day:16, intensity:"Circuit",        icon:"🏋🏼‍♀️", watch:"Fitmas Circuit 3 rounds", text:"Full-body circuit: 3 rounds at RPE 7 (60 min).\n\n" + EX_CIRCUIT },
   { day:17, intensity:"Hill Run",       icon:"⛰️", watch:"Fitmas Hill Run 6x1", text:"Run: 45 min with 6 × 1 min fast uphill, the rest easy.\n15 min warm-up · 6 × (1 min uphill / 2 min easy jog down) · 12 min cool-down." },
   { day:18, intensity:"Functional",     icon:"🤸‍♀️", watch:"Fitmas Functional", text:"Functional: 5 min warm-up + 3 rounds (35 min).\n\n" + EX_FUNC },
   { day:19, intensity:"Skitour 1000",   icon:"⛷️", text:"Skitour: 2.5 h, ~1000 hm.\nThe key session of the week – if anything has to go, it's not this one." },
-  { day:20, intensity:"Rouvy Z2",       icon:"🚴‍♀️", text:"Indoor ride: 50 min easy in Zone 2 – or take the day off." },
+  { day:20, intensity:"Rouvy Z2",       icon:"🚴‍♀️", rouvy:"Fitmas_Z2_50min", text:"Indoor ride: 50 min easy in Zone 2 – or take the day off." },
   { day:21, intensity:"Strength light", icon:"🌿", watch:"Fitmas Strength A light", text:"Deload week starts – this is where the progress happens.\nStrength A light: 2 sets of 8 reps at ~60 % of your usual weight (35 min).\n\n" + EX_A.replace(/[34] × /g, "2 × ").replace("6–8", "8").replace("30–45 s", "30 s") },
-  { day:22, intensity:"Rouvy Easy",     icon:"🚴‍♀️", text:"Indoor ride: 45 min easy in Zone 2." },
+  { day:22, intensity:"Rouvy Easy",     icon:"🚴‍♀️", rouvy:"Fitmas_Z2_45min", text:"Indoor ride: 45 min easy in Zone 2." },
   { day:23, intensity:"Circuit easy",   icon:"🌿", watch:"Fitmas Circuit easy 2 rounds", text:"Easy circuit: 2 rounds at RPE 5 (45 min).\n\n" + EX_CIRCUIT },
   { day:24, intensity:"Christmas Run",  icon:"🎄", text:"Run: 30 min easy – enjoy it!\n24 days done. Merry Fitmas! 🎄\nAchensee Xtreme, here we come." }
 ];
 
-/* ---------- ADMIN & INTRO ---------- */
-const isAdmin = new URLSearchParams(window.location.search).get("admin") === "true";
-const intro = document.getElementById("intro");
-const page = document.querySelector(".page");
-
-document.getElementById("intro-btn").onclick = () => {
-  intro.style.display = "none";
-  page.style.display = "block";
-  if (!isAdmin) localStorage.setItem("advent_intro_shown_2026", "yes");
+/* minutes and climbing per day (from the plan) */
+const LOAD = {
+  1:[70,0], 2:[60,0], 3:[40,0], 4:[35,0], 5:[120,500], 6:[40,0],
+  7:[45,0], 8:[70,0], 9:[60,0], 10:[45,0], 11:[35,0], 12:[135,800], 13:[45,0],
+  14:[45,0], 15:[75,0], 16:[60,0], 17:[45,0], 18:[35,0], 19:[150,1000], 20:[50,0],
+  21:[35,0], 22:[45,0], 23:[45,0], 24:[30,0]
 };
 
-if (isAdmin) {
-  intro.style.display = "none";
-  page.style.display = "block";
-} else if (localStorage.getItem("advent_intro_shown_2026") === "yes") {
-  intro.style.display = "none";
-  page.style.display = "block";
-}
+const WEEKS = [
+  { from:1,  to:6,  title:"Plan week 4 · Base 1",  goal:"Goal 6–7 h · ~500 hm", note:"Strength, Zone 2 and more running. Don't overdo it too early." },
+  { from:7,  to:13, title:"Plan week 5 · Base 2",  goal:"Goal 7–7.5 h · ~800 hm", note:"Circuit up to RPE 7, runs to 45 min. Thursday should still feel easy." },
+  { from:14, to:20, title:"Plan week 6 · Build 1", goal:"Goal 7–8 h · ~1,000 hm", note:"Threshold intervals and the first real ski tours. Saturday is the key session." },
+  { from:21, to:24, title:"Plan week 7 · Deload 🌿", goal:"Goal 4–5 h · ~400 hm", note:"Recovery week over Christmas – easy movement only. This is where the progress is built in." }
+];
 
+/* ---------- DATES ---------- */
 function getVisibleDayLimit() {
   if (isAdmin) return 24;
   const now = new Date();
@@ -449,6 +600,112 @@ function getVisibleDayLimit() {
 function getTodayDay() {
   const now = new Date();
   return now.getMonth() === 11 ? now.getDate() : null;
+}
+
+/* ---------- COUNTDOWN ---------- */
+function renderCountdown() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const race = new Date(2027, 2, 7);
+  const days = Math.round((race - today) / 86400000);
+  const el = document.getElementById("countdown");
+  if (days > 1) el.innerHTML = `<strong>${days}</strong> days to Achensee Xtreme 🏔️`;
+  else if (days === 1) el.innerHTML = `<strong>1</strong> day to Achensee Xtreme – sleep well! 🏔️`;
+  else if (days === 0) el.innerHTML = `<strong>Race day!</strong> Go get it at Achensee Xtreme 🏔️`;
+  else el.textContent = "Achensee Xtreme done – what a season! 🏆";
+}
+
+/* ---------- PROGRESS: summit + stats ---------- */
+function streak() {
+  const today = getTodayDay();
+  if (!today) return 0;
+  let d = Math.min(today, 24);
+  if (!doneDays.has(d)) d -= 1;          // today not ticked yet: count up to yesterday
+  let s = 0;
+  while (d >= 1 && doneDays.has(d)) { s++; d--; }
+  return s;
+}
+
+function renderProgress() {
+  const n = doneDays.size;
+  let mins = 0, hm = 0;
+  doneDays.forEach(d => { if (LOAD[d]) { mins += LOAD[d][0]; hm += LOAD[d][1]; } });
+
+  document.getElementById("stat-done").textContent = `${n} / 24`;
+  document.getElementById("stat-streak").textContent = streak();
+  document.getElementById("stat-hours").textContent = (Math.round(mins / 6) / 10).toLocaleString("en") + " h";
+  document.getElementById("stat-hm").textContent = hm.toLocaleString("en");
+
+  const path = document.getElementById("trail");
+  const done = document.getElementById("trailDone");
+  const len = path.getTotalLength();
+  const frac = n / 24;
+  done.style.strokeDasharray = len;
+  done.style.strokeDashoffset = len * (1 - frac);
+  done.style.transition = "stroke-dashoffset 1.4s cubic-bezier(.4,.1,.2,1)";
+  const p = path.getPointAtLength(len * frac);
+  document.getElementById("skier").setAttribute("transform", `translate(${p.x},${p.y - 8})`);
+  document.getElementById("skier").querySelector("text").textContent = n === 24 ? "🎉" : "⛷️";
+
+  updateSnow();
+}
+
+/* ---------- SNOW ---------- */
+const snowContainer = document.querySelector(".snowflakes");
+const SYMBOLS = ["❄","✦","✧","❅","✶"];
+const isChristmasEve = (getTodayDay() === 24);
+
+function makeFlake(opts = {}) {
+  const flake = document.createElement("div");
+  flake.className = "snowflake";
+  const gold = opts.gold || (isChristmasEve && Math.random() < 0.35);
+  if (gold) flake.classList.add("gold");
+  flake.textContent = gold ? "★" : SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+  flake.style.left = (Math.random() * 100) + "vw";
+  flake.style.fontSize = (0.6 + Math.random() * 1.1) + "rem";
+  flake.style.opacity = 0.3 + Math.random() * 0.6;
+  if (opts.flurry) {
+    flake.classList.add("flurry");
+    flake.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    flake.style.animationDuration = (2.5 + Math.random() * 2.5) + "s";
+    flake.style.animationDelay = (Math.random() * 1.2) + "s";
+    setTimeout(() => flake.remove(), 6000);
+  } else {
+    flake.dataset.base = "1";
+    flake.style.animationDelay = (Math.random() * 10) + "s";
+    flake.style.animationDuration = (10 + Math.random() * 12) + "s";
+  }
+  snowContainer.appendChild(flake);
+}
+
+// more snow the further she gets: 40 flakes at the start, up to ~110 at day 24
+function updateSnow() {
+  const target = 40 + doneDays.size * 3;
+  const current = snowContainer.querySelectorAll('[data-base="1"]');
+  for (let i = current.length; i < target; i++) makeFlake();
+  for (let i = target; i < current.length; i++) current[i].remove();
+  // snow drift at the bottom grows with every completed day (max 70 px)
+  document.querySelector(".snowdrift").style.height = Math.round(doneDays.size / 24 * 70) + "px";
+}
+
+function snowFlurry() {
+  for (let i = 0; i < 60; i++) makeFlake({ flurry: true, gold: isChristmasEve && i % 3 === 0 });
+}
+
+/* ---------- INTRO ---------- */
+const intro = document.getElementById("intro");
+const page = document.querySelector(".page");
+
+document.getElementById("intro-btn").onclick = () => {
+  intro.style.display = "none";
+  page.style.display = "block";
+  if (!isAdmin) store.set("advent_intro_shown_2026", "yes");
+  renderProgress();
+};
+
+if (isAdmin || store.get("advent_intro_shown_2026", null) === "yes") {
+  intro.style.display = "none";
+  page.style.display = "block";
 }
 
 /* ---------- TOAST ---------- */
@@ -468,20 +725,25 @@ const toastMessages = [
   "This is athlete mode. 🏅",
   "Breathe, move, enjoy. 🌬️"
 ];
+const doneMessages = [
+  "Done! The summit just got closer. ⛷️",
+  "Another one in the bag. ❄️",
+  "Ticked off – let it snow! 🌨️",
+  "That's how races are won. 🏔️",
+  "Proud of you! 💙"
+];
 
-function showToast() {
-  toast.textContent = toastMessages[Math.floor(Math.random() * toastMessages.length)];
+function showToast(msg) {
+  toast.textContent = msg || toastMessages[Math.floor(Math.random() * toastMessages.length)];
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 1500);
+  setTimeout(() => toast.classList.remove("show"), 1700);
 }
 
 /* ---------- CONFETTI ---------- */
 function launchConfetti(card, mult = 1) {
   const rect = card.getBoundingClientRect();
   const colors = ["#f97316", "#facc15", "#22c55e", "#38bdf8", "#a855f7", "#f472b6"];
-  const baseCount = 14;
-  const count = Math.round(baseCount * mult);
-
+  const count = Math.round(14 * mult);
   for (let i = 0; i < count; i++) {
     const piece = document.createElement("div");
     piece.className = "confetti-piece";
@@ -493,114 +755,161 @@ function launchConfetti(card, mult = 1) {
   }
 }
 
-/* ---------- RENDER CARDS ---------- */
-function renderWorkouts() {
-  const grid = document.getElementById("grid");
-  const visibleLimit = getVisibleDayLimit();
-  const today = getTodayDay();
-
-  workouts
-    .filter(w => w.day <= visibleLimit)
-    .forEach((w, idx) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.style.animationDelay = (idx * 0.06) + "s";
-
-      const inner = document.createElement("div");
-      inner.className = "card-inner";
-
-      // FRONT
-      const front = document.createElement("div");
-      front.className = "card-face card-front";
-
-      const headerFront = document.createElement("div");
-      headerFront.className = "card-header";
-      headerFront.innerHTML = `
-        <div class="day-label">Day ${w.day}</div>
-        <div class="intensity"><span class="icon">${w.icon}</span>${w.intensity}</div>
-      `;
-
-      const textFront = document.createElement("div");
-      textFront.className = "text";
-      textFront.textContent = "Tap “Let's go” to reveal today's workout.";
-
-      const goBtn = document.createElement("button");
-      goBtn.className = "btn-secondary";
-      goBtn.textContent = "Let's go";
-
-      front.appendChild(headerFront);
-      front.appendChild(textFront);
-      front.appendChild(goBtn);
-
-      // BACK
-      const back = document.createElement("div");
-      back.className = "card-face card-back";
-
-      const headerBack = document.createElement("div");
-      headerBack.className = "card-header";
-      headerBack.innerHTML = `
-        <div class="day-label">Day ${w.day}</div>
-        <div class="intensity"><span class="icon">${w.icon}</span>${w.intensity}</div>
-      `;
-
-      const textBack = document.createElement("div");
-      textBack.className = "text";
-      textBack.textContent = w.text;
-
-      const copyBtn = document.createElement("button");
-      copyBtn.className = "btn";
-      copyBtn.textContent = "Copy workout";
-      copyBtn.onclick = () => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(w.text).then(showToast).catch(showToast);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = w.text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          showToast();
-        }
-      };
-
-      back.appendChild(headerBack);
-      if (w.watch) {
-        const watch = document.createElement("div");
-        watch.className = "watch";
-        watch.textContent = "⌚ On your watch: " + w.watch;
-        back.appendChild(watch);
-      }
-      back.appendChild(textBack);
-      back.appendChild(copyBtn);
-
-      inner.appendChild(front);
-      inner.appendChild(back);
-      card.appendChild(inner);
-
-      // Today / past styling
-      if (today && w.day === today) {
-        card.classList.add("today-card");
-      } else if (today && w.day < today) {
-        card.classList.add("past-card");
-      }
-
-      // Confetti on 7, 14, 21, 24
-      goBtn.onclick = () => {
-        card.classList.add("flipped");
-        if ([7, 14, 21].includes(w.day)) {
-          launchConfetti(card, 1.3);
-        } else if (w.day === 24) {
-          launchConfetti(card, 2.3);
-          setTimeout(() => launchConfetti(card, 1.8), 350);
-        }
-      };
-
-      grid.appendChild(card);
-    });
+/* ---------- RENDER ---------- */
+function header(w) {
+  return `
+    <div class="day-label">Day ${w.day} <span class="done-badge">✓ done</span></div>
+    <div class="intensity"><span class="icon">${w.icon}</span>${w.intensity}</div>`;
 }
 
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast()).catch(() => showToast());
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function buildCard(w, idx, today) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.animationDelay = (idx * 0.06) + "s";
+  if (doneDays.has(w.day)) card.classList.add("done");
+
+  const inner = document.createElement("div");
+  inner.className = "card-inner";
+
+  // FRONT
+  const front = document.createElement("div");
+  front.className = "card-face card-front";
+  const hf = document.createElement("div");
+  hf.className = "card-header";
+  hf.innerHTML = header(w);
+  const tf = document.createElement("div");
+  tf.className = "text";
+  tf.textContent = "Tap “Let's go” to reveal today's workout.";
+  const goBtn = document.createElement("button");
+  goBtn.className = "btn-secondary";
+  goBtn.textContent = "Let's go";
+  front.append(hf, tf, goBtn);
+
+  // BACK
+  const back = document.createElement("div");
+  back.className = "card-face card-back";
+  const hb = document.createElement("div");
+  hb.className = "card-header";
+  hb.innerHTML = header(w);
+  back.appendChild(hb);
+  if (w.rouvy) {
+    const rv = document.createElement("div");
+    rv.className = "watch";
+    rv.textContent = "🚴 In Rouvy: " + w.rouvy;
+    back.appendChild(rv);
+  }
+  if (w.watch) {
+    const watch = document.createElement("div");
+    watch.className = "watch";
+    watch.textContent = "⌚ On your watch: " + w.watch;
+    back.appendChild(watch);
+  }
+  const tb = document.createElement("div");
+  tb.className = "text";
+  tb.textContent = w.text;
+  back.appendChild(tb);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const doneBtn = document.createElement("button");
+  doneBtn.className = "btn-done";
+  const setDoneLabel = () => {
+    const isDone = doneDays.has(w.day);
+    doneBtn.classList.toggle("is-done", isDone);
+    doneBtn.textContent = isDone ? "✓ Done" : "Mark as done";
+    card.classList.toggle("done", isDone);
+  };
+  setDoneLabel();
+  doneBtn.onclick = () => {
+    if (doneDays.has(w.day)) {
+      doneDays.delete(w.day);
+    } else {
+      doneDays.add(w.day);
+      snowFlurry();
+      showToast(doneDays.size === 24 ? "All 24 done. Merry Fitmas, champion! 🎄🏆"
+                                     : doneMessages[Math.floor(Math.random() * doneMessages.length)]);
+      if (doneDays.size === 24) { launchConfetti(card, 2.5); setTimeout(() => launchConfetti(card, 2), 350); }
+    }
+    store.set(DONE_KEY, [...doneDays]);
+    setDoneLabel();
+    renderProgress();
+  };
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "btn";
+  copyBtn.textContent = "Copy";
+  copyBtn.onclick = () => copyText(w.text);
+  actions.append(doneBtn, copyBtn);
+  back.appendChild(actions);
+
+  inner.append(front, back);
+  card.appendChild(inner);
+
+  if (today && w.day === today) card.classList.add("today-card");
+  else if (today && w.day < today) card.classList.add("past-card");
+
+  // Done or past days open on the back right away
+  if (doneDays.has(w.day)) card.classList.add("flipped");
+
+  goBtn.onclick = () => {
+    card.classList.add("flipped");
+    if ([7, 14, 21].includes(w.day)) {
+      launchConfetti(card, 1.3);
+    } else if (w.day === 24) {
+      launchConfetti(card, 2.3);
+      setTimeout(() => launchConfetti(card, 1.8), 350);
+    }
+  };
+  return card;
+}
+
+function renderWorkouts() {
+  const root = document.getElementById("weeks");
+  root.innerHTML = "";
+  const limit = getVisibleDayLimit();
+  const today = getTodayDay();
+  let idx = 0;
+
+  if (limit === 0) {
+    root.innerHTML = '<p class="subtitle">The first door opens on December 1st. ❄️</p>';
+    return;
+  }
+
+  WEEKS.forEach(wk => {
+    const days = workouts.filter(w => w.day >= wk.from && w.day <= wk.to && w.day <= limit);
+    if (!days.length) return;
+    const section = document.createElement("section");
+    section.className = "week";
+    section.innerHTML = `
+      <div class="week-header">
+        <span class="week-title">${wk.title}</span>
+        <span class="week-goal">${wk.goal}</span>
+        <span class="week-note">${wk.note}</span>
+      </div>`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    days.forEach(w => grid.appendChild(buildCard(w, idx++, today)));
+    section.appendChild(grid);
+    root.appendChild(section);
+  });
+}
+
+renderCountdown();
 renderWorkouts();
+if (page.style.display === "block") renderProgress(); else updateSnow();
 </script>
 </body>
 </html>
